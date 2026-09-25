@@ -1,76 +1,58 @@
-# Mini-Project 3: Image Denoising Program 
-This is a C++ program that removes noise from greyscale images and it does this using a mean filter. 
+# Image Denoising in C++
 
-## How to Compile 
-```bash 
-clang++ src/main.cpp -o main 
-```
-## How to Run the Program 
+A C++ program that removes noise from grayscale images using a 3x3 mean filter, built for EECE 2140: Computing Fundamentals for Engineers at Northeastern University. Images are stored as text files of pixel values from 0 to 255.
+
+## How it works
+
+- Replaces each pixel with the average of itself and its 8 neighbors
+- Uses border clamping (repeating edge pixels) so pixels on the edges are handled without going out of bounds
+- Can run the filter for multiple iterations for stronger smoothing
+
+## How to run
+
 ```bash
-./main <input.txt> <output.txt> mean <iterations> 
-```
-**Example**
-```bash 
-./main tests/test1.txt output.txt mean 1 
+clang++ src/main.cpp -o main
+./main <input.txt> <output.txt> mean <iterations>
 ```
 
-## Input File 
-- The First Line is formatted as : `rows cols`
-- The Next Line is: pixel values from 0 to 255 
+Example:
 
-**Example**
+```bash
+./main tests/test1.txt output.txt mean 1
+cat output.txt
 ```
-3 3 
-50 50 50 
-50 200 50 
-50 50 50 
-```
-## How it Actually Works 
-- Uses a 3 x 3 mean filter to each pixel 
-- Averages each pixel with its neighbors (8)
-- Uses border clamping which replicates the edge pixels 
-- Can be done with multiple iterations 
 
-## Demo 
+## Input format
+
+The first line is `rows cols`, followed by the pixel values:
+
 ```
-presthi@Presthikas-MacBook-Pro MiniProject3_CopilotPoweredImageDenoising % clang++ src/main.cpp -o main
-presthi@Presthikas-MacBook-Pro MiniProject3_CopilotPoweredImageDenoising % ./main tests/test1.txt output.tx
-t mean 1
-Denoising completed. Output written to output.txt
-presthi@Presthikas-MacBook-Pro MiniProject3_CopilotPoweredImageDenoising % cat output.txt
 3 3
-44 44 44 
-44 44 44 
-44 44 44 
+25 25 25
+25 200 25
+25 25 25
 ```
 
-## Copilot Use 
+## Testing
 
-### What did Copilot Help With 
-- The File Functions: suggested structure with ifstream and ofstream <fstream>
-- Mean filter loop for nested loop structure and averaging 
-- Generated the argc validation and the code 
-- The basic functions and structure for the code 
+`TESTING.md` walks through three test cases:
+1. A small 3x3 matrix with hand-checked expected output
+2. Salt-and-pepper noise (extreme 0 and 255 values) smoothed toward the middle
+3. Border handling, confirming edge pixels don't crash the program
 
-### What I Did and Verified 
-- I put in a line for what I wanted for copilot to help with 
-- Basic Structure and Logic 
-- Organization of Code 
-- Test file creation and the tests cases themselves 
-- The verification along with the correct answers 
-- The Documentation 
-- The README.md and TESTING.md files along with the 3 tests 
+## Using GitHub Copilot
 
-### Bugs that Copilot Missed 
-- It did not include this at the beginning: #include <algorithm> 
-- It forgot the int& rows, int& cols: bool readMatrix(const string& filename, vector<vector<int>>& matrix, int& rows, int& cols) 
-- It missed the Border Handling which means it did not check bounds. It suggested accesing matrix elemnts directly: matrix [row+dr][col+dc]. This would make it crash if it had to handle pixels or the edge/borders. 
+This project was an exercise in working with an AI assistant and checking its output.
 
-## Project Structure 
-```
-MiniProject3_CopilotPoweredImageDenoising/
-- src/ ---> main.cpp
-- tests/ ---> test1.txt, test2.txt, test3.txt
-- README.md 
-- TESTING.md 
-```
+**Copilot helped with:** file reading and writing structure, the nested loops for the mean filter, and command-line argument checking.
+
+**I handled:** the overall structure and logic, writing and hand-verifying all test cases, and the documentation.
+
+**Bugs I caught that Copilot missed:**
+- It left out `#include <algorithm>`, which `min` and `max` need
+- It didn't pass `rows` and `cols` by reference in `readMatrix`, so the dimensions never made it back to `main`
+- It accessed neighbors directly with `matrix[row + dr][col + dc]` with no bounds checking, which would crash on edge pixels. I added border clamping to fix it.
+
+## Author
+
+Presthika Vijaykumar
